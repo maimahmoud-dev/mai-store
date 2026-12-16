@@ -42,16 +42,16 @@ export default function AdminOrders() {
       {!orders ? <Spinner /> : (
         <div className="card overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[780px]">
+            <table className="w-full">
               <thead className="bg-sand/40">
                 <tr>
                   <th className="table-th">رقم الطلب</th>
                   <th className="table-th">العميل</th>
-                  <th className="table-th">المحافظة</th>
-                  <th className="table-th">القطع</th>
+                  <th className="table-th hidden sm:table-cell">المحافظة</th>
+                  <th className="table-th hidden sm:table-cell">القطع</th>
                   <th className="table-th">الإجمالي</th>
                   <th className="table-th">الحالة</th>
-                  <th className="table-th">التاريخ</th>
+                  <th className="table-th hidden md:table-cell">التاريخ</th>
                   <th className="table-th"></th>
                 </tr>
               </thead>
@@ -63,11 +63,11 @@ export default function AdminOrders() {
                       <p className="font-semibold text-ink">{order.customer_name}</p>
                       <p className="text-[11px] text-ink/45">{order.phone}</p>
                     </td>
-                    <td className="table-td text-ink/60">{order.governorate}</td>
-                    <td className="table-td text-ink/60">{order.items_count}</td>
+                    <td className="table-td hidden text-ink/60 sm:table-cell">{order.governorate}</td>
+                    <td className="table-td hidden text-ink/60 sm:table-cell">{order.items_count}</td>
                     <td className="table-td font-semibold">{currency(order.total)}</td>
                     <td className="table-td"><StatusBadge status={order.status} /></td>
-                    <td className="table-td text-xs text-ink/50">{dateTime(order.created_at)}</td>
+                    <td className="table-td hidden text-xs text-ink/50 md:table-cell">{dateTime(order.created_at)}</td>
                     <td className="table-td">
                       <Link to={`/admin/orders/${order.id}`} className="text-xs font-bold text-forest hover:underline">تفاصيل</Link>
                     </td>

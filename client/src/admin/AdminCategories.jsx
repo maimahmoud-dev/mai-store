@@ -77,7 +77,7 @@ export default function AdminCategories() {
           <thead className="bg-sand/40">
             <tr>
               <th className="table-th">القسم</th>
-              <th className="table-th">الوصف</th>
+              <th className="table-th hidden sm:table-cell">الوصف</th>
               <th className="table-th">المنتجات</th>
               <th className="table-th">إجراءات</th>
             </tr>
@@ -85,14 +85,14 @@ export default function AdminCategories() {
           <tbody className="divide-y divide-ink/10">
             {categories.map((category) => (
               <tr key={category.id}>
-                <td className="table-td">
+                <td className="table-td hidden sm:table-cell">
                   {editing?.id === category.id ? (
                     <input className="field py-1.5" value={editing.name} onChange={(event) => setEditing({ ...editing, name: event.target.value })} />
                   ) : (
                     <span className="font-semibold text-ink">{category.name}</span>
                   )}
                 </td>
-                <td className="table-td">
+                <td className="table-td hidden sm:table-cell">
                   {editing?.id === category.id ? (
                     <input className="field py-1.5" value={editing.tagline || ''} onChange={(event) => setEditing({ ...editing, tagline: event.target.value })} />
                   ) : (

@@ -77,11 +77,11 @@ export default function AdminProducts() {
           </select>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px]">
+          <table className="w-full">
             <thead className="bg-sand/40">
               <tr>
                 <th className="table-th">المنتج</th>
-                <th className="table-th">القسم</th>
+                <th className="table-th hidden sm:table-cell">القسم</th>
                 <th className="table-th">السعر</th>
                 <th className="table-th">المخزون</th>
                 <th className="table-th">الحالة</th>
@@ -100,7 +100,7 @@ export default function AdminProducts() {
                       </div>
                     </div>
                   </td>
-                  <td className="table-td text-ink/60">{product.category_name || '—'}</td>
+                  <td className="table-td hidden text-ink/60 sm:table-cell">{product.category_name || '—'}</td>
                   <td className="table-td font-semibold">{currency(product.price)}</td>
                   <td className="table-td">
                     <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${product.stock === 0 ? 'bg-rose-50 text-rose-700' : product.stock <= 8 ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'}`}>

@@ -87,7 +87,7 @@ export default function AdminShipping() {
             <tr>
               <th className="table-th">المحافظة</th>
               <th className="table-th">سعر الشحن</th>
-              <th className="table-th">مجاني فوق</th>
+              <th className="table-th hidden sm:table-cell">مجاني فوق</th>
               <th className="table-th">أيام التسليم</th>
               <th className="table-th">إجراءات</th>
             </tr>
@@ -105,12 +105,12 @@ export default function AdminShipping() {
                     <input className="field w-24 py-1.5" type="number" value={editing.fee} onChange={(event) => setEditing({ ...editing, fee: event.target.value })} />
                   ) : currency(zone.fee)}
                 </td>
-                <td className="table-td text-ink/60">
+                <td className="table-td hidden text-ink/60 sm:table-cell">
                   {editing?.id === zone.id ? (
                     <input className="field w-28 py-1.5" type="number" value={editing.free_over || ''} onChange={(event) => setEditing({ ...editing, free_over: event.target.value })} />
                   ) : zone.free_over ? currency(zone.free_over) : '—'}
                 </td>
-                <td className="table-td text-ink/60">
+                <td className="table-td hidden text-ink/60 sm:table-cell">
                   {editing?.id === zone.id ? (
                     <input className="field w-24 py-1.5" value={editing.eta_days || ''} onChange={(event) => setEditing({ ...editing, eta_days: event.target.value })} />
                   ) : `${zone.eta_days} أيام`}
