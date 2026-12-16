@@ -7,11 +7,11 @@ const nav = [
   { to: '/admin/orders', label: 'الطلبات', icon: '🧾' },
   { to: '/admin/products', label: 'المنتجات', icon: '📦' },
   { to: '/admin/categories', label: 'الأقسام', icon: '🗂' },
-  { to: '/admin/shipping', label: 'الشحن', icon: '🚚' },
-  { to: '/admin/password', label: 'كلمة المرور', icon: '🔒' }
+  { to: '/admin/shipping', label: 'الشحن', icon: '🚚' }
 ];
 
 const ownerNav = [{ to: '/admin/users', label: 'المستخدمين', icon: '👥' }];
+const editorNav = [{ to: '/admin/password', label: 'كلمة المرور', icon: '🔒' }];
 
 export default function AdminLayout() {
   const navigate = useNavigate();
@@ -40,6 +40,8 @@ export default function AdminLayout() {
     navigate('/admin/login', { replace: true });
   };
 
+  const canEdit = user?.role !== 'viewer';
+
   return (
     <div className="min-h-screen min-w-0 bg-[#f6f3ec] lg:grid lg:grid-cols-[260px_1fr]">
       <aside className={`bg-ink text-cream lg:sticky lg:top-0 lg:h-screen ${open ? 'block' : 'hidden'} lg:block`}>
@@ -51,7 +53,7 @@ export default function AdminLayout() {
           </div>
         </div>
         <nav className="space-y-1 px-3 py-4">
-          {[...nav, ...(user?.role === 'owner' ? ownerNav : [])].map((item) => (
+          {[...nav, ...(canEdit ? editorNav : []), ...(user?.role === 'owner' ? ownerNav : [])].map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -85,8 +87,13 @@ export default function AdminLayout() {
             <span className="grid h-8 w-8 place-items-center rounded-full bg-forest text-xs font-bold text-cream">{(user?.name || 'م').slice(0, 1)}</span>
           </div>
         </header>
+        {!canEdit && (
+          <div className="border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-center text-xs font-semibold text-amber-800 sm:px-6">
+            وضع العرض فقط: بتشوفي الطلبات والمنتجات زي ما هي، والتعديل أو الإضافة أو الحذف مش متاح في الجلسة دي.
+          </div>
+        )}
         <div className="min-w-0 flex-1 px-3 py-5 sm:px-6 sm:py-6">
-          <Outlet />
+          <Outlet context={{ canEdit }} />
         </div>
       </div>
     </div>

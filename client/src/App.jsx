@@ -10,6 +10,7 @@ import Track from './pages/Track';
 import NotFound from './pages/NotFound';
 import AdminLayout from './admin/AdminLayout';
 import AdminLogin from './admin/AdminLogin';
+import AdminDemo from './admin/AdminDemo';
 import Overview from './admin/Overview';
 import AdminProducts from './admin/AdminProducts';
 import ProductForm from './admin/ProductForm';
@@ -33,6 +34,7 @@ export default function App() {
         <Route path="/track" element={<Track />} />
       </Route>
       <Route path="/admin/login" element={<AdminLogin />} />
+      <Route path="/admin/demo" element={<AdminDemo />} />
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<Overview />} />
         <Route path="products" element={<AdminProducts />} />

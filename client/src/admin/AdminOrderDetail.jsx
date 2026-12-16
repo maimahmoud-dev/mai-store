@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useOutletContext, useParams } from 'react-router-dom';
 import { api } from '../lib/api';
 import { currency, dateTime, STATUS_LABELS, STATUS_ORDER } from '../lib/format';
 import { ErrorNote, Spinner, StatusBadge } from '../components/ui';
 
 export default function AdminOrderDetail() {
   const { id } = useParams();
+  const { canEdit = true } = useOutletContext() || {};
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
@@ -53,7 +54,7 @@ export default function AdminOrderDetail() {
             <button
               key={status}
               type="button"
-              disabled={busy === status || order.status === status}
+              disabled={!canEdit || busy === status || order.status === status}
               onClick={() => changeStatus(status)}
               className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                 order.status === status ? 'bg-forest text-cream' : 'border border-ink/15 bg-white text-ink/65 hover:border-ink/40'

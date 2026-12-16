@@ -260,6 +260,13 @@ function seedIfEmpty() {
     );
     db.prepare("UPDATE admin_users SET role = 'owner' WHERE id = (SELECT MIN(id) FROM admin_users) AND NOT EXISTS (SELECT 1 FROM admin_users WHERE role = 'owner')").run();
   }
+  if (!db.prepare('SELECT id FROM admin_users WHERE email = ?').get('demo@maistore.dev')) {
+    db.prepare("INSERT INTO admin_users (email, name, password_hash, role, active) VALUES (?, ?, ?, 'viewer', 1)").run(
+      'demo@maistore.dev',
+      'زائر (عرض فقط)',
+      hashPassword(crypto.randomBytes(24).toString('hex'))
+    );
+  }
   if (count > 0) return false;
 
   const tx = db.transaction(() => {

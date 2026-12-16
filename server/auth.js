@@ -41,4 +41,12 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-module.exports = { issueToken, requireAdmin, verify };
+// A read-only session (the portfolio demo) may look but never change anything.
+function requireEditor(req, res, next) {
+  if (req.admin && req.admin.role === 'viewer') {
+    return res.status(403).json({ error: 'الجلسة دي للعرض فقط، مش مسموح بالتعديل' });
+  }
+  next();
+}
+
+module.exports = { issueToken, requireAdmin, requireEditor, verify };

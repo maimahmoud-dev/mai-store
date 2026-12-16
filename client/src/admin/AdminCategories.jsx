@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import { api } from '../lib/api';
 import { ErrorNote, Spinner } from '../components/ui';
 
 export default function AdminCategories() {
+  const { canEdit = true } = useOutletContext() || {};
   const [categories, setCategories] = useState(null);
   const [form, setForm] = useState({ name: '', tagline: '', sort_order: 0 });
   const [editing, setEditing] = useState(null);
@@ -69,7 +71,7 @@ export default function AdminCategories() {
           <label className="label" htmlFor="cat-sort">الترتيب</label>
           <input id="cat-sort" className="field" type="number" value={form.sort_order} onChange={(event) => setForm({ ...form, sort_order: Number(event.target.value) })} />
         </div>
-        <button type="submit" className="btn-primary h-11">إضافة</button>
+        <button type="submit" disabled={!canEdit} className="btn-primary h-11">إضافة</button>
       </form>
 
       <div className="card overflow-hidden">
@@ -109,8 +111,12 @@ export default function AdminCategories() {
                       </>
                     ) : (
                       <>
-                        <button type="button" onClick={() => setEditing({ ...category })} className="text-forest hover:underline">تعديل</button>
-                        <button type="button" onClick={() => remove(category)} className="text-rose-600 hover:underline">حذف</button>
+                        {canEdit && (
+                          <>
+                            <button type="button" onClick={() => setEditing({ ...category })} className="text-forest hover:underline">تعديل</button>
+                            <button type="button" onClick={() => remove(category)} className="text-rose-600 hover:underline">حذف</button>
+                          </>
+                        )}
                       </>
                     )}
                   </div>

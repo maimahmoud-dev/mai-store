@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import { api } from '../lib/api';
 import { currency } from '../lib/format';
 import { ErrorNote, Spinner } from '../components/ui';
 
 export default function AdminShipping() {
+  const { canEdit = true } = useOutletContext() || {};
   const [zones, setZones] = useState(null);
   const [form, setForm] = useState({ governorate: '', fee: 65, free_over: '', eta_days: '2-4' });
   const [editing, setEditing] = useState(null);
@@ -78,7 +80,7 @@ export default function AdminShipping() {
           <label className="label" htmlFor="zone-eta">أيام التسليم</label>
           <input id="zone-eta" className="field" value={form.eta_days} onChange={(event) => setForm({ ...form, eta_days: event.target.value })} />
         </div>
-        <button type="submit" className="btn-primary h-11">إضافة</button>
+        <button type="submit" disabled={!canEdit} className="btn-primary h-11">إضافة</button>
       </form>
 
       <div className="card overflow-hidden">
@@ -124,8 +126,12 @@ export default function AdminShipping() {
                       </>
                     ) : (
                       <>
-                        <button type="button" onClick={() => setEditing({ ...zone })} className="text-forest hover:underline">تعديل</button>
-                        <button type="button" onClick={() => remove(zone)} className="text-rose-600 hover:underline">حذف</button>
+                        {canEdit && (
+                          <>
+                            <button type="button" onClick={() => setEditing({ ...zone })} className="text-forest hover:underline">تعديل</button>
+                            <button type="button" onClick={() => remove(zone)} className="text-rose-600 hover:underline">حذف</button>
+                          </>
+                        )}
                       </>
                     )}
                   </div>

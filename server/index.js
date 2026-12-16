@@ -3,7 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const express = require('express');
 const { db, verifyPassword, hashPassword, seedIfEmpty } = require('./db');
-const { issueToken, requireAdmin } = require('./auth');
+const { issueToken, requireAdmin, requireEditor } = require('./auth');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -211,7 +211,7 @@ app.post('/api/admin/login', (req, res) => {
 
 
 // Change the admin password (requires a valid session and the current password).
-app.post('/api/admin/password', requireAdmin, (req, res) => {
+app.post('/api/admin/password', requireAdmin, requireEditor, (req, res) => {
   const currentPassword = String((req.body || {}).currentPassword || '');
   const newPassword = String((req.body || {}).newPassword || '');
   const user = db.prepare('SELECT * FROM admin_users WHERE id = ?').get(req.admin.id);
@@ -229,6 +229,14 @@ app.post('/api/admin/password', requireAdmin, (req, res) => {
 });
 
 
+
+// Read-only demo session for the portfolio: no credentials, viewer role only.
+app.get('/api/admin/demo', (req, res) => {
+  const user = db.prepare("SELECT * FROM admin_users WHERE email = ? AND active = 1").get('demo@maistore.dev');
+  if (!user) return res.status(503).json({ error: 'الديمو مش متاح دلوقتي' });
+  res.json({ token: issueToken(user), user: { id: user.id, email: user.email, name: user.name, role: user.role } });
+});
+
 // ---------- admin users (owner only) ----------
 function requireOwner(req, res, next) {
   if (req.admin.role !== 'owner') return res.status(403).json({ error: 'إدارة المستخدمين متاحة لصاحب حساب المتجر بس' });
@@ -240,7 +248,7 @@ app.get('/api/admin/users', requireAdmin, requireOwner, (req, res) => {
   res.json({ users });
 });
 
-app.post('/api/admin/users', requireAdmin, requireOwner, (req, res) => {
+app.post('/api/admin/users', requireAdmin, requireEditor, requireOwner, (req, res) => {
   const body = req.body || {};
   const email = String(body.email || '').trim().toLowerCase();
   const name = String(body.name || '').trim();
@@ -256,7 +264,7 @@ app.post('/api/admin/users', requireAdmin, requireOwner, (req, res) => {
   res.status(201).json({ user: { id: Number(info.lastInsertRowid), email, name: displayName, role: 'staff', active: 1 } });
 });
 
-app.patch('/api/admin/users/:id', requireAdmin, requireOwner, (req, res) => {
+app.patch('/api/admin/users/:id', requireAdmin, requireEditor, requireOwner, (req, res) => {
   const id = Number(req.params.id);
   const user = db.prepare('SELECT * FROM admin_users WHERE id = ?').get(id);
   if (!user) return res.status(404).json({ error: 'المستخدم مش موجود' });
@@ -266,7 +274,7 @@ app.patch('/api/admin/users/:id', requireAdmin, requireOwner, (req, res) => {
   res.json({ user: { id, active } });
 });
 
-app.delete('/api/admin/users/:id', requireAdmin, requireOwner, (req, res) => {
+app.delete('/api/admin/users/:id', requireAdmin, requireEditor, requireOwner, (req, res) => {
   const id = Number(req.params.id);
   const user = db.prepare('SELECT * FROM admin_users WHERE id = ?').get(id);
   if (!user) return res.status(404).json({ error: 'المستخدم مش موجود' });
@@ -316,7 +324,7 @@ app.get('/api/admin/products', requireAdmin, (req, res) => {
   res.json({ products: rows });
 });
 
-app.post('/api/admin/products', requireAdmin, (req, res) => {
+app.post('/api/admin/products', requireAdmin, requireEditor, (req, res) => {
   const b = req.body || {};
   if (!String(b.name || '').trim()) return res.status(400).json({ error: 'اسم المنتج مطلوب' });
   if (num(b.price) <= 0) return res.status(400).json({ error: 'السعر لازم يكون أكبر من صفر' });
@@ -332,7 +340,7 @@ app.post('/api/admin/products', requireAdmin, (req, res) => {
   res.status(201).json({ product: db.prepare('SELECT * FROM products WHERE id = ?').get(info.lastInsertRowid) });
 });
 
-app.put('/api/admin/products/:id', requireAdmin, (req, res) => {
+app.put('/api/admin/products/:id', requireAdmin, requireEditor, (req, res) => {
   const existing = db.prepare('SELECT * FROM products WHERE id = ?').get(num(req.params.id));
   if (!existing) return res.status(404).json({ error: 'المنتج غير موجود' });
   const b = req.body || {};
@@ -352,7 +360,7 @@ app.put('/api/admin/products/:id', requireAdmin, (req, res) => {
   res.json({ product: db.prepare('SELECT * FROM products WHERE id = ?').get(existing.id) });
 });
 
-app.delete('/api/admin/products/:id', requireAdmin, (req, res) => {
+app.delete('/api/admin/products/:id', requireAdmin, requireEditor, (req, res) => {
   const id = num(req.params.id);
   const used = db.prepare('SELECT COUNT(*) AS c FROM order_items WHERE product_id = ?').get(id).c;
   if (used > 0) {
@@ -370,7 +378,7 @@ app.get('/api/admin/categories', requireAdmin, (req, res) => {
   `).all() });
 });
 
-app.post('/api/admin/categories', requireAdmin, (req, res) => {
+app.post('/api/admin/categories', requireAdmin, requireEditor, (req, res) => {
   const b = req.body || {};
   const name = String(b.name || '').trim();
   if (!name) return res.status(400).json({ error: 'اسم القسم مطلوب' });
@@ -381,7 +389,7 @@ app.post('/api/admin/categories', requireAdmin, (req, res) => {
   res.status(201).json({ category: db.prepare('SELECT * FROM categories WHERE id = ?').get(info.lastInsertRowid) });
 });
 
-app.put('/api/admin/categories/:id', requireAdmin, (req, res) => {
+app.put('/api/admin/categories/:id', requireAdmin, requireEditor, (req, res) => {
   const existing = db.prepare('SELECT * FROM categories WHERE id = ?').get(num(req.params.id));
   if (!existing) return res.status(404).json({ error: 'القسم غير موجود' });
   const b = req.body || {};
@@ -390,7 +398,7 @@ app.put('/api/admin/categories/:id', requireAdmin, (req, res) => {
   res.json({ category: db.prepare('SELECT * FROM categories WHERE id = ?').get(existing.id) });
 });
 
-app.delete('/api/admin/categories/:id', requireAdmin, (req, res) => {
+app.delete('/api/admin/categories/:id', requireAdmin, requireEditor, (req, res) => {
   const id = num(req.params.id);
   const count = db.prepare('SELECT COUNT(*) AS c FROM products WHERE category_id = ?').get(id).c;
   if (count > 0) return res.status(409).json({ error: 'فيه منتجات في القسم ده، انقلها الأول' });
@@ -422,7 +430,7 @@ app.get('/api/admin/orders/:id', requireAdmin, (req, res) => {
   res.json({ order, items });
 });
 
-app.patch('/api/admin/orders/:id/status', requireAdmin, (req, res) => {
+app.patch('/api/admin/orders/:id/status', requireAdmin, requireEditor, (req, res) => {
   const status = String((req.body || {}).status || '');
   if (!STATUSES.includes(status)) return res.status(400).json({ error: 'حالة غير معروفة' });
   const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(num(req.params.id));
@@ -449,7 +457,7 @@ app.get('/api/admin/zones', requireAdmin, (req, res) => {
   res.json({ zones: db.prepare('SELECT * FROM shipping_zones ORDER BY fee, governorate').all() });
 });
 
-app.post('/api/admin/zones', requireAdmin, (req, res) => {
+app.post('/api/admin/zones', requireAdmin, requireEditor, (req, res) => {
   const b = req.body || {};
   const gov = String(b.governorate || '').trim();
   if (!gov) return res.status(400).json({ error: 'اسم المحافظة مطلوب' });
@@ -461,7 +469,7 @@ app.post('/api/admin/zones', requireAdmin, (req, res) => {
   res.status(201).json({ zone: db.prepare('SELECT * FROM shipping_zones WHERE id = ?').get(info.lastInsertRowid) });
 });
 
-app.put('/api/admin/zones/:id', requireAdmin, (req, res) => {
+app.put('/api/admin/zones/:id', requireAdmin, requireEditor, (req, res) => {
   const existing = db.prepare('SELECT * FROM shipping_zones WHERE id = ?').get(num(req.params.id));
   if (!existing) return res.status(404).json({ error: 'المنطقة غير موجودة' });
   const b = req.body || {};
@@ -471,7 +479,7 @@ app.put('/api/admin/zones/:id', requireAdmin, (req, res) => {
   res.json({ zone: db.prepare('SELECT * FROM shipping_zones WHERE id = ?').get(existing.id) });
 });
 
-app.delete('/api/admin/zones/:id', requireAdmin, (req, res) => {
+app.delete('/api/admin/zones/:id', requireAdmin, requireEditor, (req, res) => {
   db.prepare('DELETE FROM shipping_zones WHERE id = ?').run(num(req.params.id));
   res.json({ deleted: true });
 });

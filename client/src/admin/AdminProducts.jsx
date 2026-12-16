@@ -5,6 +5,7 @@ import { currency } from '../lib/format';
 import { Spinner } from '../components/ui';
 
 export default function AdminProducts() {
+  const { canEdit = true } = useOutletContext() || {};
   const [products, setProducts] = useState(null);
   const [categories, setCategories] = useState([]);
   const [query, setQuery] = useState('');
@@ -62,7 +63,7 @@ export default function AdminProducts() {
           <h1 className="font-display text-2xl font-extrabold">المنتجات</h1>
           <p className="mt-1 text-sm text-ink/55">{products.length} منتج في المتجر</p>
         </div>
-        <Link to="/admin/products/new" className="btn-primary">+ منتج جديد</Link>
+        {canEdit && <Link to="/admin/products/new" className="btn-primary">+ منتج جديد</Link>}
       </div>
 
       {error && <p className="rounded-xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">{error}</p>}
@@ -108,14 +109,18 @@ export default function AdminProducts() {
                     </span>
                   </td>
                   <td className="table-td">
-                    <button type="button" onClick={() => toggleActive(product)} className={`rounded-full px-2.5 py-1 text-xs font-bold ${product.active ? 'bg-emerald-50 text-emerald-700' : 'bg-ink/5 text-ink/50'}`}>
+                    <button type="button" disabled={!canEdit} onClick={() => toggleActive(product)} className={`rounded-full px-2.5 py-1 text-xs font-bold ${product.active ? 'bg-emerald-50 text-emerald-700' : 'bg-ink/5 text-ink/50'}`}>
                       {product.active ? 'ظاهر' : 'مخفي'}
                     </button>
                   </td>
                   <td className="table-td">
                     <div className="flex items-center gap-3 text-xs font-bold">
-                      <Link to={`/admin/products/${product.id}`} className="text-forest hover:underline">تعديل</Link>
-                      <button type="button" onClick={() => remove(product)} className="text-rose-600 hover:underline">حذف</button>
+                      {canEdit && (
+                        <>
+                          <Link to={`/admin/products/${product.id}`} className="text-forest hover:underline">تعديل</Link>
+                          <button type="button" onClick={() => remove(product)} className="text-rose-600 hover:underline">حذف</button>
+                        </>
+                      )}
                     </div>
                   </td>
                 </tr>
