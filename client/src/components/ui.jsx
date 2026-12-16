@@ -2,7 +2,7 @@ import { STATUS_LABELS, STATUS_STYLES } from '../lib/format';
 
 export function StatusBadge({ status }) {
   return (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold ${STATUS_STYLES[status] || 'border-ink/10 bg-ink/5 text-ink/60'}`}>
+    <span className={`inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold sm:px-2.5 sm:py-1 sm:text-xs ${STATUS_STYLES[status] || 'border-ink/10 bg-ink/5 text-ink/60'}`}>
       {STATUS_LABELS[status] || status}
     </span>
   );

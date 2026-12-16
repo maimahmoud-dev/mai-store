@@ -58,18 +58,18 @@ export default function AdminOrders() {
               <tbody className="divide-y divide-ink/10">
                 {orders.map((order) => (
                   <tr key={order.id} className="hover:bg-sand/20">
-                    <td className="table-td font-semibold text-ink">{order.order_number}</td>
+                    <td className="table-td whitespace-nowrap font-semibold text-ink">{order.order_number}</td>
                     <td className="table-td">
                       <p className="font-semibold text-ink">{order.customer_name}</p>
                       <p className="text-[11px] text-ink/45">{order.phone}</p>
                     </td>
                     <td className="table-td hidden text-ink/60 sm:table-cell">{order.governorate}</td>
                     <td className="table-td hidden text-ink/60 sm:table-cell">{order.items_count}</td>
-                    <td className="table-td font-semibold">{currency(order.total)}</td>
+                    <td className="table-td whitespace-nowrap font-semibold">{currency(order.total)}</td>
                     <td className="table-td"><StatusBadge status={order.status} /></td>
                     <td className="table-td hidden text-xs text-ink/50 md:table-cell">{dateTime(order.created_at)}</td>
                     <td className="table-td">
-                      <Link to={`/admin/orders/${order.id}`} className="text-xs font-bold text-forest hover:underline">تفاصيل</Link>
+                      <Link to={`/admin/orders/${order.id}`} className="whitespace-nowrap text-xs font-bold text-forest hover:underline">تفاصيل</Link>
                     </td>
                   </tr>
                 ))}
