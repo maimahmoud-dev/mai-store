@@ -4,9 +4,11 @@
 مبني بـ **React (Vite)** في الواجهة و**Node.js + Express + SQLite** في الخلفية، مع قاعدة بيانات حقيقية
 وقاعدة بيانات تجريبية (seed) تُنشأ تلقائياً عند أول تشغيل.
 
-**Live demo:** <!-- LIVE_URL -->
-**لوحة التحكم:** <!-- ADMIN_URL -->
+**Live demo:** https://nour-store-3m76.onrender.com
+**لوحة التحكم:** https://nour-store-3m76.onrender.com/admin
 بيانات الدخول التجريبية: `admin@nourstore.dev` / `nour1234`
+
+> الخدمة على الخطة المجانية، فأول زيارة بعد فترة خمول ممكن تاخد لحد 50 ثانية لحد ما تفتح.
 
 ---
 

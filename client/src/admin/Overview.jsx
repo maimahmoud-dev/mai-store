@@ -52,7 +52,7 @@ export default function Overview() {
             <h2 className="font-display text-base font-bold">الإيرادات آخر 7 أيام</h2>
             <span className="text-xs text-ink/45">بالجنيه المصري</span>
           </div>
-          <div className="flex h-48 items-end gap-3">
+          <div className="flex h-48 items-stretch gap-2">
             {stats.last7.map((day) => (
               <div key={day.day} className="flex flex-1 flex-col items-center gap-2">
                 <span className="text-[10px] font-semibold text-ink/45">{Math.round(day.revenue / 1000) || ''}</span>
