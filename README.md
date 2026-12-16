@@ -4,8 +4,8 @@
 مبني بـ **React (Vite)** في الواجهة و**Node.js + Express + SQLite** في الخلفية، مع قاعدة بيانات حقيقية
 وقاعدة بيانات تجريبية (seed) تُنشأ تلقائياً عند أول تشغيل.
 
-**Live demo:** __LIVE_URL__
-**لوحة التحكم:** __ADMIN_URL__
+**Live demo:** https://mai-store-1.onrender.com
+**لوحة التحكم:** https://mai-store-1.onrender.com/admin
 بيانات الدخول التجريبية: `admin@maistore.dev` / `maistore1234`
 
 > الخدمة على الخطة المجانية، فأول زيارة بعد فترة خمول ممكن تاخد لحد 50 ثانية لحد ما تفتح.
