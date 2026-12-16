@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS products (
   slug TEXT NOT NULL UNIQUE,
   description TEXT DEFAULT '',
   price REAL NOT NULL,
+  cost REAL,
   compare_at_price REAL,
   category_id INTEGER REFERENCES categories(id) ON DELETE SET NULL,
   stock INTEGER NOT NULL DEFAULT 0,
@@ -48,6 +49,7 @@ CREATE TABLE IF NOT EXISTS orders (
   order_number TEXT NOT NULL UNIQUE,
   customer_name TEXT NOT NULL,
   phone TEXT NOT NULL,
+  channel TEXT NOT NULL DEFAULT 'Direct',
   governorate TEXT NOT NULL,
   address TEXT NOT NULL,
   notes TEXT DEFAULT '',
@@ -154,6 +156,87 @@ const DEMO_ORDERS = [
   ['خالد رمضان', '01066778899', 'القاهرة', '25 شارع عباس العقاد، مدينة نصر', 'pending', 0]
 ];
 
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function random() {
+    a += 0x6d2b79f5;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const HISTORY_CHANNELS = [
+  ['Instagram', 0.32], ['Facebook', 0.22], ['Google', 0.18], ['WhatsApp', 0.14], ['Direct', 0.14]
+];
+const HISTORY_GOVS = [
+  ['القاهرة', 0.3], ['الجيزة', 0.18], ['الإسكندرية', 0.14], ['الدقهلية', 0.11],
+  ['الشرقية', 0.08], ['الغربية', 0.06], ['أسيوط', 0.05], ['أسوان', 0.04], ['مطروح', 0.04]
+];
+const HISTORY_NAMES = ['سارة', 'محمد', 'نورهان', 'أحمد', 'هبة', 'كريم', 'مريم', 'يوسف', 'دعاء', 'عمر', 'رنا', 'طارق', 'منة', 'خالد', 'إيمان', 'زياد', 'هدى', 'وليد'];
+const HISTORY_FAMILIES = ['عبد الرحمن', 'سمير', 'فتحي', 'الشريف', 'مصطفى', 'عادل', 'حسن', 'إبراهيم', 'منصور', 'سعيد'];
+
+function pick(random, entries) {
+  const roll = random();
+  let acc = 0;
+  for (const [value, weight] of entries) {
+    acc += weight;
+    if (roll <= acc) return value;
+  }
+  return entries[entries.length - 1][0];
+}
+
+// Fills the store with 12 months of order history so the analytics dashboard
+// has a realistic trend on first open. Historical rows never touch stock.
+function seedHistory({ insItem, products, zones }) {
+  const random = mulberry32(20261216);
+  const insOrder = db.prepare(`INSERT INTO orders (order_number, customer_name, phone, channel, governorate, address, notes, subtotal, shipping_fee, total, status, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+  const today = new Date();
+  today.setUTCHours(12, 0, 0, 0);
+  const zoneMap = Object.fromEntries(zones.map((zone) => [zone.governorate, zone]));
+  let counter = 5000;
+
+  for (let offset = 365; offset >= 14; offset -= 1) {
+    const date = new Date(today);
+    date.setUTCDate(date.getUTCDate() - offset);
+    const weekday = date.getUTCDay();
+    const month = date.getUTCMonth();
+    const growth = 1 + ((365 - offset) / 365) * 0.8;
+    const weekend = weekday === 5 || weekday === 6 ? 1.15 : 1;
+    const season = month === 10 || month === 11 ? 1.3 : month === 6 || month === 7 ? 0.85 : 1;
+    const count = Math.max(1, Math.round((1.2 * growth * weekend * season) * (0.7 + random() * 0.6)));
+
+    for (let i = 0; i < count; i += 1) {
+      const channel = pick(random, HISTORY_CHANNELS);
+      const governorate = pick(random, HISTORY_GOVS);
+      const customer = `${HISTORY_NAMES[Math.floor(random() * HISTORY_NAMES.length)]} ${HISTORY_FAMILIES[Math.floor(random() * HISTORY_FAMILIES.length)]}`;
+      const roll = random();
+      const status = roll > 0.12 ? 'delivered' : roll > 0.07 ? 'shipped' : roll > 0.04 ? 'pending' : 'cancelled';
+      const phone = `010${String(10000000 + Math.floor(random() * 89999999)).slice(0, 8)}`;
+      const lines = 1 + Math.floor(random() * 3);
+      const stamp = `${date.toISOString().slice(0, 10)} ${String(8 + Math.floor(random() * 12)).padStart(2, '0')}:${String(Math.floor(random() * 60)).padStart(2, '0')}:00`;
+      counter += 1;
+      const orderId = insOrder.run(
+        `NR-${counter}`, customer, phone, channel, governorate, 'عنوان تجريبي — بيانات تاريخية', '', 0, 0, 0, status,
+        stamp, stamp
+      ).lastInsertRowid;
+      let subtotal = 0;
+      for (let line = 0; line < lines; line += 1) {
+        const product = products[Math.floor(random() * products.length)];
+        const qty = 1 + Math.floor(random() * 2);
+        insItem.run(orderId, product.id, product.name, product.price, qty);
+        subtotal += product.price * qty;
+      }
+      const zone = zoneMap[governorate];
+      const fee = zone && (!zone.free_over || subtotal < zone.free_over) ? zone.fee : 0;
+      db.prepare('UPDATE orders SET subtotal = ?, shipping_fee = ?, total = ? WHERE id = ?').run(subtotal, fee, subtotal + fee, orderId);
+    }
+  }
+}
+
 function seedIfEmpty() {
   const count = db.prepare('SELECT COUNT(*) AS c FROM products').get().c;
   const adminCount = db.prepare('SELECT COUNT(*) AS c FROM admin_users').get().c;
@@ -171,17 +254,17 @@ function seedIfEmpty() {
     const catIds = {};
     for (const c of CATEGORIES) catIds[c.slug] = insCat.run(c.name, c.slug, c.tagline, c.sort_order).lastInsertRowid;
 
-    const insProd = db.prepare(`INSERT INTO products (name, slug, description, price, compare_at_price, category_id, stock, image_url, active, featured)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`);
+    const insProd = db.prepare(`INSERT INTO products (name, slug, description, price, cost, compare_at_price, category_id, stock, image_url, active, featured)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`);
     for (const [name, slug, cat, price, compareAt, stock, image, desc, featured] of PRODUCTS) {
-      insProd.run(name, slug, desc, price, compareAt, catIds[cat], stock, image, featured);
+      insProd.run(name, slug, desc, price, Math.round(price * 0.62), compareAt, catIds[cat], stock, image, featured);
     }
 
     const insZone = db.prepare('INSERT INTO shipping_zones (governorate, fee, free_over, eta_days) VALUES (?, ?, ?, ?)');
     for (const z of ZONES) insZone.run(z[0], z[1], z[2], z[3]);
 
-    const insOrder = db.prepare(`INSERT INTO orders (order_number, customer_name, phone, governorate, address, notes, subtotal, shipping_fee, total, status, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', ?), datetime('now', ?))`);
+    const insOrder = db.prepare(`INSERT INTO orders (order_number, customer_name, phone, governorate, address, notes, subtotal, shipping_fee, total, status, channel, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', ?), datetime('now', ?))`);
     const insItem = db.prepare('INSERT INTO order_items (order_id, product_id, name, price, qty) VALUES (?, ?, ?, ?, ?)');
     const products = db.prepare('SELECT * FROM products').all();
     let n = 1;
@@ -189,7 +272,7 @@ function seedIfEmpty() {
       const picks = [products[(n * 3) % products.length], products[(n * 7 + 2) % products.length]];
       let subtotal = 0;
       const orderId = insOrder.run(
-        `NR-${String(1000 + n)}`, name, phone, gov, address, '', 0, 0, 0, status,
+        `NR-${String(1000 + n)}`, name, phone, gov, address, '', 0, 0, 0, status, 'Direct',
         `${dayOffset} days`, `${dayOffset} days`
       ).lastInsertRowid;
       for (const p of picks) {
@@ -202,6 +285,8 @@ function seedIfEmpty() {
       db.prepare('UPDATE orders SET subtotal = ?, shipping_fee = ?, total = ? WHERE id = ?').run(subtotal, fee, subtotal + fee, orderId);
       n++;
     }
+
+    seedHistory({ insItem, products, zones: db.prepare('SELECT * FROM shipping_zones').all() });
   });
   tx();
   return true;

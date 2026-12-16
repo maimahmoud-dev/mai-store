@@ -37,6 +37,48 @@ app.get('/api/health', (req, res) => {
   res.json({ ok: true, service: 'mai-store', time: new Date().toISOString() });
 });
 
+// Read-only feed for the analytics dashboard service.
+app.get('/api/analytics/export', (req, res) => {
+  const key = process.env.ANALYTICS_KEY || '';
+  const provided = req.headers['x-analytics-key'] || req.query.key || '';
+  if (key && provided !== key) return res.status(401).json({ error: 'unauthorized' });
+
+  const products = db.prepare(`
+    SELECT p.id, p.name, p.price, COALESCE(p.cost, ROUND(p.price * 0.62)) AS cost, p.active,
+      COALESCE(c.name, 'غير مصنف') AS category
+    FROM products p LEFT JOIN categories c ON c.id = p.category_id
+  `).all();
+
+  const orders = db.prepare(`
+    SELECT id, order_number AS number, created_at AS date, channel, governorate,
+      customer_name AS customer, status, subtotal, shipping_fee AS shipping, total
+    FROM orders ORDER BY created_at
+  `).all();
+
+  const items = db.prepare(`
+    SELECT oi.order_id, oi.product_id, oi.qty, oi.price,
+      COALESCE(p.cost, ROUND(oi.price * 0.62)) AS cost
+    FROM order_items oi LEFT JOIN products p ON p.id = oi.product_id
+  `).all();
+
+  const itemsByOrder = new Map();
+  for (const item of items) {
+    if (!itemsByOrder.has(item.order_id)) itemsByOrder.set(item.order_id, []);
+    itemsByOrder.get(item.order_id).push({
+      product_id: item.product_id,
+      qty: item.qty,
+      price: item.price,
+      cost: item.cost
+    });
+  }
+
+  res.json({
+    store: { name: 'مي ستور', generated_at: new Date().toISOString() },
+    products,
+    orders: orders.map((order) => ({ ...order, items: itemsByOrder.get(order.id) || [] }))
+  });
+});
+
 app.get('/api/categories', (req, res) => {
   const rows = db.prepare(`
     SELECT c.id, c.name, c.slug, c.tagline,
