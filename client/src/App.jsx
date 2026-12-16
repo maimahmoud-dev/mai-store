@@ -17,6 +17,7 @@ import AdminCategories from './admin/AdminCategories';
 import AdminOrders from './admin/AdminOrders';
 import AdminOrderDetail from './admin/AdminOrderDetail';
 import AdminShipping from './admin/AdminShipping';
+import AdminPassword from './admin/AdminPassword';
 
 export default function App() {
   return (
@@ -40,6 +41,7 @@ export default function App() {
         <Route path="orders" element={<AdminOrders />} />
         <Route path="orders/:id" element={<AdminOrderDetail />} />
         <Route path="shipping" element={<AdminShipping />} />
+        <Route path="password" element={<AdminPassword />} />
       </Route>
       <Route path="*" element={<NotFound />} />
     </Routes>

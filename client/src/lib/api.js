@@ -37,6 +37,8 @@ export const api = {
     request(`/orders/track?number=${encodeURIComponent(number)}&phone=${encodeURIComponent(phone)}`),
   login: (email, password) => request('/admin/login', { method: 'POST', body: { email, password } }),
   me: () => request('/admin/me', { auth: true }),
+  changePassword: (currentPassword, newPassword) =>
+    request('/admin/password', { method: 'POST', body: { currentPassword, newPassword }, auth: true }),
   stats: () => request('/admin/stats', { auth: true }),
   adminProducts: () => request('/admin/products', { auth: true }),
   createProduct: (payload) => request('/admin/products', { method: 'POST', body: payload, auth: true }),

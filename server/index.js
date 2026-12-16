@@ -2,7 +2,7 @@
 const path = require('path');
 const fs = require('fs');
 const express = require('express');
-const { db, verifyPassword, seedIfEmpty } = require('./db');
+const { db, verifyPassword, hashPassword, seedIfEmpty } = require('./db');
 const { issueToken, requireAdmin } = require('./auth');
 
 const app = express();
@@ -207,6 +207,25 @@ app.post('/api/admin/login', (req, res) => {
     return res.status(401).json({ error: 'الإيميل أو كلمة المرور غير صحيحة' });
   }
   res.json({ token: issueToken(user), user: { id: user.id, email: user.email, name: user.name } });
+});
+
+
+// Change the admin password (requires a valid session and the current password).
+app.post('/api/admin/password', requireAdmin, (req, res) => {
+  const currentPassword = String((req.body || {}).currentPassword || '');
+  const newPassword = String((req.body || {}).newPassword || '');
+  const user = db.prepare('SELECT * FROM admin_users WHERE id = ?').get(req.admin.id);
+  if (!user || !verifyPassword(currentPassword, user.password_hash)) {
+    return res.status(401).json({ error: 'كلمة المرور الحالية غير صحيحة' });
+  }
+  if (newPassword.length < 10) {
+    return res.status(400).json({ error: 'كلمة المرور الجديدة لازم تكون 10 حروف أو أكتر' });
+  }
+  if (newPassword === currentPassword) {
+    return res.status(400).json({ error: 'اختاري كلمة مرور مختلفة عن الحالية' });
+  }
+  db.prepare('UPDATE admin_users SET password_hash = ? WHERE id = ?').run(hashPassword(newPassword), user.id);
+  res.json({ ok: true });
 });
 
 // ---------- admin api ----------

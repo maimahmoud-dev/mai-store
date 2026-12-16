@@ -5,8 +5,8 @@ import { ErrorNote } from '../components/ui';
 
 export default function AdminLogin() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState('admin@maistore.dev');
-  const [password, setPassword] = useState('maistore1234');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -44,11 +44,6 @@ export default function AdminLogin() {
             <input id="password" className="field" value={password} onChange={(event) => setPassword(event.target.value)} type="password" required />
           </div>
           <button type="submit" disabled={loading} className="btn-primary w-full py-3">{loading ? 'جاري الدخول...' : 'دخول'}</button>
-          <p className="rounded-xl bg-sand/60 px-3 py-2.5 text-center text-xs leading-relaxed text-ink/55">
-            بيانات الدخول التجريبية معبّأة بالفعل:
-            <br />
-            <span className="font-semibold text-ink/70">admin@maistore.dev / maistore1234</span>
-          </p>
           <Link to="/" className="block text-center text-xs font-semibold text-ink/45 hover:text-ink">رجوع للمتجر</Link>
         </form>
       </div>

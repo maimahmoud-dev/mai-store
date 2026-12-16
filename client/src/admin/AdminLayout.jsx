@@ -7,7 +7,8 @@ const nav = [
   { to: '/admin/orders', label: 'الطلبات', icon: '🧾' },
   { to: '/admin/products', label: 'المنتجات', icon: '📦' },
   { to: '/admin/categories', label: 'الأقسام', icon: '🗂' },
-  { to: '/admin/shipping', label: 'الشحن', icon: '🚚' }
+  { to: '/admin/shipping', label: 'الشحن', icon: '🚚' },
+  { to: '/admin/password', label: 'كلمة المرور', icon: '🔒' }
 ];
 
 export default function AdminLayout() {
