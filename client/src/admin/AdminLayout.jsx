@@ -11,6 +11,8 @@ const nav = [
   { to: '/admin/password', label: 'كلمة المرور', icon: '🔒' }
 ];
 
+const ownerNav = [{ to: '/admin/users', label: 'المستخدمين', icon: '👥' }];
+
 export default function AdminLayout() {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
@@ -49,7 +51,7 @@ export default function AdminLayout() {
           </div>
         </div>
         <nav className="space-y-1 px-3 py-4">
-          {nav.map((item) => (
+          {[...nav, ...(user?.role === 'owner' ? ownerNav : [])].map((item) => (
             <NavLink
               key={item.to}
               to={item.to}

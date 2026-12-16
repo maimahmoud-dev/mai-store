@@ -35,7 +35,7 @@ function requireAdmin(req, res, next) {
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
   const payload = verify(token);
   if (!payload) return res.status(401).json({ error: 'انتهت الجلسة، سجل الدخول من جديد' });
-  const user = db.prepare('SELECT id, email, name FROM admin_users WHERE id = ?').get(payload.uid);
+  const user = db.prepare('SELECT id, email, name, role FROM admin_users WHERE id = ? AND active = 1').get(payload.uid);
   if (!user) return res.status(401).json({ error: 'المستخدم غير موجود' });
   req.admin = user;
   next();

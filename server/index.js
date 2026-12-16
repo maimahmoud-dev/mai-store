@@ -203,10 +203,10 @@ app.post('/api/admin/login', (req, res) => {
   const email = String((req.body || {}).email || '').trim().toLowerCase();
   const password = String((req.body || {}).password || '');
   const user = db.prepare('SELECT * FROM admin_users WHERE lower(email) = ?').get(email);
-  if (!user || !verifyPassword(password, user.password_hash)) {
+  if (!user || !user.active || !verifyPassword(password, user.password_hash)) {
     return res.status(401).json({ error: 'الإيميل أو كلمة المرور غير صحيحة' });
   }
-  res.json({ token: issueToken(user), user: { id: user.id, email: user.email, name: user.name } });
+  res.json({ token: issueToken(user), user: { id: user.id, email: user.email, name: user.name, role: user.role } });
 });
 
 
@@ -225,6 +225,53 @@ app.post('/api/admin/password', requireAdmin, (req, res) => {
     return res.status(400).json({ error: 'اختاري كلمة مرور مختلفة عن الحالية' });
   }
   db.prepare('UPDATE admin_users SET password_hash = ? WHERE id = ?').run(hashPassword(newPassword), user.id);
+  res.json({ ok: true });
+});
+
+
+// ---------- admin users (owner only) ----------
+function requireOwner(req, res, next) {
+  if (req.admin.role !== 'owner') return res.status(403).json({ error: 'إدارة المستخدمين متاحة لصاحب حساب المتجر بس' });
+  next();
+}
+
+app.get('/api/admin/users', requireAdmin, requireOwner, (req, res) => {
+  const users = db.prepare('SELECT id, email, name, role, active, created_at FROM admin_users ORDER BY id').all();
+  res.json({ users });
+});
+
+app.post('/api/admin/users', requireAdmin, requireOwner, (req, res) => {
+  const body = req.body || {};
+  const email = String(body.email || '').trim().toLowerCase();
+  const name = String(body.name || '').trim();
+  const password = String(body.password || '');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: 'الإيميل مش صحيح' });
+  if (password.length < 10) return res.status(400).json({ error: 'كلمة المرور لازم تكون 10 حروف أو أكتر' });
+  const exists = db.prepare('SELECT id FROM admin_users WHERE lower(email) = ?').get(email);
+  if (exists) return res.status(409).json({ error: 'فيه مستخدم بنفس الإيميل ده' });
+  const displayName = name || email.split('@')[0];
+  const info = db
+    .prepare("INSERT INTO admin_users (email, name, password_hash, role, active) VALUES (?, ?, ?, 'staff', 1)")
+    .run(email, displayName, hashPassword(password));
+  res.status(201).json({ user: { id: Number(info.lastInsertRowid), email, name: displayName, role: 'staff', active: 1 } });
+});
+
+app.patch('/api/admin/users/:id', requireAdmin, requireOwner, (req, res) => {
+  const id = Number(req.params.id);
+  const user = db.prepare('SELECT * FROM admin_users WHERE id = ?').get(id);
+  if (!user) return res.status(404).json({ error: 'المستخدم مش موجود' });
+  if (user.role === 'owner') return res.status(400).json({ error: 'مش مسموح بتعطيل حساب صاحب المتجر' });
+  const active = Object.prototype.hasOwnProperty.call(req.body || {}, 'active') ? (req.body.active ? 1 : 0) : user.active;
+  db.prepare('UPDATE admin_users SET active = ? WHERE id = ?').run(active, id);
+  res.json({ user: { id, active } });
+});
+
+app.delete('/api/admin/users/:id', requireAdmin, requireOwner, (req, res) => {
+  const id = Number(req.params.id);
+  const user = db.prepare('SELECT * FROM admin_users WHERE id = ?').get(id);
+  if (!user) return res.status(404).json({ error: 'المستخدم مش موجود' });
+  if (user.role === 'owner') return res.status(400).json({ error: 'مش مسموح بمسح حساب صاحب المتجر' });
+  db.prepare('DELETE FROM admin_users WHERE id = ?').run(id);
   res.json({ ok: true });
 });
 

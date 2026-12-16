@@ -75,6 +75,8 @@ CREATE TABLE IF NOT EXISTS admin_users (
   email TEXT NOT NULL UNIQUE,
   name TEXT NOT NULL,
   password_hash TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'staff',
+  active INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -236,6 +238,16 @@ function seedHistory({ insItem, products, zones }) {
     }
   }
 }
+
+function migrate() {
+  const cols = db.prepare('PRAGMA table_info(admin_users)').all().map((c) => c.name);
+  if (!cols.includes('role')) db.exec("ALTER TABLE admin_users ADD COLUMN role TEXT NOT NULL DEFAULT 'staff'");
+  if (!cols.includes('active')) db.exec('ALTER TABLE admin_users ADD COLUMN active INTEGER NOT NULL DEFAULT 1');
+  const owners = db.prepare("SELECT COUNT(*) AS c FROM admin_users WHERE role = 'owner'").get().c;
+  if (!owners) db.prepare("UPDATE admin_users SET role = 'owner' WHERE id = (SELECT MIN(id) FROM admin_users)").run();
+}
+
+migrate();
 
 function seedIfEmpty() {
   const count = db.prepare('SELECT COUNT(*) AS c FROM products').get().c;
