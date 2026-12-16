@@ -1,0 +1,19 @@
+{
+  "name": "nour-store",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack e-commerce demo: Arabic RTL storefront + admin dashboard (React + Node + SQLite)",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev:server": "node server/index.js",
+    "dev:client": "cd client && npm run dev",
+    "build": "cd client && npm install && npm run build",
+    "seed": "node server/seed.js --force"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.5.0",
+    "express": "^4.21.2"
+  },
+  "engines": { "node": ">=20" }
+}
