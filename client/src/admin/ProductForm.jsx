@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { api } from '../lib/api';
 import { ErrorNote, Spinner } from '../components/ui';
 
@@ -20,6 +20,7 @@ const empty = {
 export default function ProductForm() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { canEdit = true } = useOutletContext() || {};
   const isEdit = Boolean(id);
   const [form, setForm] = useState(empty);
   const [categories, setCategories] = useState([]);
@@ -85,14 +86,15 @@ export default function ProductForm() {
     <div className="mx-auto max-w-3xl space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-display text-2xl font-extrabold">{isEdit ? 'تعديل منتج' : 'منتج جديد'}</h1>
-          <p className="mt-1 text-sm text-ink/55">البيانات دي هي اللي بتظهر في المتجر فوراً.</p>
+          <h1 className="font-display text-2xl font-extrabold">{!canEdit ? 'بيانات المنتج' : isEdit ? 'تعديل منتج' : 'منتج جديد'}</h1>
+          <p className="mt-1 text-sm text-ink/55">{canEdit ? 'البيانات دي هي اللي بتظهر في المتجر فوراً.' : 'عرض فقط، مش متاح تعديل في الجلسة دي.'}</p>
         </div>
         <Link to="/admin/products" className="btn-ghost">رجوع</Link>
       </div>
 
       <form onSubmit={submit} className="card space-y-4 p-6">
         <ErrorNote message={error} />
+        <fieldset disabled={!canEdit} className="space-y-4 border-0 p-0 disabled:opacity-90">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="label" htmlFor="name">اسم المنتج</label>
@@ -157,9 +159,12 @@ export default function ProductForm() {
           </label>
         </div>
 
+        </fieldset>
         <div className="flex gap-3 pt-2">
-          <button type="submit" disabled={saving} className="btn-primary px-6 py-3">{saving ? 'جاري الحفظ...' : 'حفظ المنتج'}</button>
-          <Link to="/admin/products" className="btn-outline px-6 py-3">إلغاء</Link>
+          {canEdit && (
+            <button type="submit" disabled={saving} className="btn-primary px-6 py-3">{saving ? 'جاري الحفظ...' : 'حفظ المنتج'}</button>
+          )}
+          <Link to="/admin/products" className="btn-outline px-6 py-3">{canEdit ? 'إلغاء' : 'رجوع'}</Link>
         </div>
       </form>
     </div>

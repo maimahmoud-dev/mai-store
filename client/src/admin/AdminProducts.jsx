@@ -96,7 +96,7 @@ export default function AdminProducts() {
                     <div className="flex items-center gap-3">
                       <img src={product.image_url} alt="" className="h-10 w-10 rounded-lg object-cover" />
                       <div>
-                        <p className="font-semibold text-ink">{product.name}</p>
+                        <Link to={`/admin/products/${product.id}`} className="font-semibold text-ink hover:underline">{product.name}</Link>
                         <p className="text-[11px] text-ink/40">{product.slug}</p>
                       </div>
                     </div>
@@ -115,11 +115,9 @@ export default function AdminProducts() {
                   </td>
                   <td className="table-td">
                     <div className="flex items-center gap-3 text-xs font-bold">
+                      <Link to={`/admin/products/${product.id}`} className="text-forest hover:underline">{canEdit ? 'تعديل' : 'عرض'}</Link>
                       {canEdit && (
-                        <>
-                          <Link to={`/admin/products/${product.id}`} className="text-forest hover:underline">تعديل</Link>
-                          <button type="button" onClick={() => remove(product)} className="text-rose-600 hover:underline">حذف</button>
-                        </>
+                        <button type="button" onClick={() => remove(product)} className="text-rose-600 hover:underline">حذف</button>
                       )}
                     </div>
                   </td>
