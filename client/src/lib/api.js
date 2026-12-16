@@ -1,4 +1,4 @@
-const TOKEN_KEY = 'nour_admin_token';
+const TOKEN_KEY = 'mai_admin_token';
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
 export const setToken = (token) => {

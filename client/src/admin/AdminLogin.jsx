@@ -5,8 +5,8 @@ import { ErrorNote } from '../components/ui';
 
 export default function AdminLogin() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState('admin@nourstore.dev');
-  const [password, setPassword] = useState('nour1234');
+  const [email, setEmail] = useState('admin@maistore.dev');
+  const [password, setPassword] = useState('maistore1234');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -29,8 +29,8 @@ export default function AdminLogin() {
     <div className="grid min-h-screen place-items-center bg-ink px-4 py-10">
       <div className="w-full max-w-md">
         <div className="mb-6 text-center text-cream">
-          <span className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-cream font-display text-xl font-extrabold text-ink">ن</span>
-          <h1 className="font-display text-2xl font-extrabold">لوحة تحكم نور ستور</h1>
+          <span className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-cream font-display text-xl font-extrabold text-ink">م</span>
+          <h1 className="font-display text-2xl font-extrabold">لوحة تحكم مي ستور</h1>
           <p className="mt-1 text-sm text-cream/50">سجل الدخول لإدارة المنتجات والطلبات والشحن</p>
         </div>
         <form onSubmit={submit} className="card space-y-4 p-6">
@@ -47,7 +47,7 @@ export default function AdminLogin() {
           <p className="rounded-xl bg-sand/60 px-3 py-2.5 text-center text-xs leading-relaxed text-ink/55">
             بيانات الدخول التجريبية معبّأة بالفعل:
             <br />
-            <span className="font-semibold text-ink/70">admin@nourstore.dev / nour1234</span>
+            <span className="font-semibold text-ink/70">admin@maistore.dev / maistore1234</span>
           </p>
           <Link to="/" className="block text-center text-xs font-semibold text-ink/45 hover:text-ink">رجوع للمتجر</Link>
         </form>

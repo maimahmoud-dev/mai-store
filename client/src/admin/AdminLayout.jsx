@@ -41,9 +41,9 @@ export default function AdminLayout() {
     <div className="min-h-screen bg-[#f6f3ec] lg:grid lg:grid-cols-[260px_1fr]">
       <aside className={`bg-ink text-cream lg:sticky lg:top-0 lg:h-screen ${open ? 'block' : 'hidden'} lg:block`}>
         <div className="flex h-16 items-center gap-2.5 px-5">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-cream font-display font-extrabold text-ink">ن</span>
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-cream font-display font-extrabold text-ink">م</span>
           <div>
-            <p className="font-display text-sm font-extrabold leading-none">نور ستور</p>
+            <p className="font-display text-sm font-extrabold leading-none">مي ستور</p>
             <p className="mt-1 text-[10px] uppercase tracking-widest text-cream/45">لوحة التحكم</p>
           </div>
         </div>

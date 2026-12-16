@@ -24,8 +24,8 @@ export default function StoreLayout() {
       <header className="sticky top-0 z-30 border-b border-ink/10 bg-cream/85 backdrop-blur">
         <div className="container-x flex h-16 items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-forest font-display text-lg font-extrabold text-cream">ن</span>
-            <span className="font-display text-lg font-extrabold tracking-tight">نور ستور</span>
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-forest font-display text-lg font-extrabold text-cream">م</span>
+            <span className="font-display text-lg font-extrabold tracking-tight">مي ستور</span>
           </Link>
           <nav className="hidden items-center gap-1 md:flex">
             {links.map((link) => (
@@ -61,8 +61,8 @@ export default function StoreLayout() {
         <div className="container-x grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <div className="mb-3 flex items-center gap-2.5">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-forest font-display font-extrabold text-cream">ن</span>
-              <span className="font-display text-base font-extrabold">نور ستور</span>
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-forest font-display font-extrabold text-cream">م</span>
+              <span className="font-display text-base font-extrabold">مي ستور</span>
             </div>
             <p className="text-sm leading-relaxed text-ink/55">
               مشروع تجريبي كامل: متجر إلكتروني عربي بلوحة تحكم لإدارة المنتجات والطلبات والشحن. مبني بـ React وNode وSQLite.
@@ -93,7 +93,7 @@ export default function StoreLayout() {
           </div>
         </div>
         <div className="border-t border-ink/10 py-5 text-center text-xs text-ink/45">
-          © {new Date().getFullYear()} نور ستور — مشروع بورتفوليو تجريبي. المنتجات والأسعار لأغراض العرض فقط.
+          © {new Date().getFullYear()} مي ستور — مشروع بورتفوليو تجريبي. المنتجات والأسعار لأغراض العرض فقط.
         </div>
       </footer>
     </div>

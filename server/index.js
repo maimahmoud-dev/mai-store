@@ -34,7 +34,7 @@ function orderNumber() {
 
 // ---------- public api ----------
 app.get('/api/health', (req, res) => {
-  res.json({ ok: true, service: 'nour-store', time: new Date().toISOString() });
+  res.json({ ok: true, service: 'mai-store', time: new Date().toISOString() });
 });
 
 app.get('/api/categories', (req, res) => {
@@ -387,5 +387,5 @@ app.use((err, req, res, next) => {
 seedIfEmpty();
 
 app.listen(PORT, () => {
-  console.log(`Nour Store running on http://localhost:${PORT}`);
+  console.log(`Mai Store running on http://localhost:${PORT}`);
 });

@@ -1,5 +1,5 @@
 {
-  "name": "nour-store",
+  "name": "mai-store",
   "version": "1.0.0",
   "private": true,
   "description": "Full-stack e-commerce demo: Arabic RTL storefront + admin dashboard (React + Node + SQLite)",

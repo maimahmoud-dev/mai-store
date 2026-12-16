@@ -2,7 +2,7 @@
 const crypto = require('crypto');
 const { db } = require('./db');
 
-const SECRET = process.env.AUTH_SECRET || 'nour-store-dev-secret-change-me';
+const SECRET = process.env.AUTH_SECRET || 'mai-store-dev-secret-change-me';
 const TTL_MS = 1000 * 60 * 60 * 12;
 
 function sign(payload) {

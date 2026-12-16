@@ -159,9 +159,9 @@ function seedIfEmpty() {
   const adminCount = db.prepare('SELECT COUNT(*) AS c FROM admin_users').get().c;
   if (adminCount === 0) {
     db.prepare('INSERT INTO admin_users (email, name, password_hash) VALUES (?, ?, ?)').run(
-      process.env.ADMIN_EMAIL || 'admin@nourstore.dev',
+      process.env.ADMIN_EMAIL || 'admin@maistore.dev',
       'مصطفى (مدير المتجر)',
-      hashPassword(process.env.ADMIN_PASSWORD || 'nour1234')
+      hashPassword(process.env.ADMIN_PASSWORD || 'maistore1234')
     );
   }
   if (count > 0) return false;
