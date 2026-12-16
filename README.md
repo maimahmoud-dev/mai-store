@@ -84,7 +84,7 @@ npm run dev:client    # Vite على 5173 مع proxy للـ API
 
 
 ## ربط لوحة التحليلات
-المتجر بيوفّر feed للقراءة فقط على `GET /api/analytics/export` (محمي بهيدر `x-analytics-key`)، ولوحة تحليلات المبيعات بتسحب منه كل دقيقتين، فكل طلب أو منتج أو تغيير حالة بيظهر في الداشبورد.
+المتجر بيوفّر feed للقراءة فقط على `GET /api/analytics/export` (محمي بهيدر `x-analytics-key` وقيمته من متغير البيئة `ANALYTICS_KEY`)، ولوحة تحليلات المبيعات (https://sales-analytics-dashboard-2226.onrender.com) بتسحب منه كل دقيقتين، فكل طلب أو منتج أو تغيير حالة بيظهر في الداشبورد بنفس الأرقام.
 
 ## ملاحظات
 
