@@ -34,10 +34,10 @@ export default function Home() {
       <section className="relative overflow-hidden border-b border-ink/10">
         <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-clay/10 blur-3xl" />
         <div className="pointer-events-none absolute -right-16 bottom-0 h-80 w-80 rounded-full bg-forest/10 blur-3xl" />
-        <div className="container-x grid items-center gap-10 py-14 lg:grid-cols-2 lg:py-20">
+        <div className="container-x grid items-center gap-8 py-10 lg:grid-cols-2 lg:gap-10 lg:py-20">
           <div>
             <span className="chip mb-5">✦ توصيل لكل محافظات مصر</span>
-            <h1 className="font-display text-4xl font-extrabold leading-[1.15] sm:text-5xl">
+            <h1 className="font-display text-3xl font-extrabold leading-[1.2] sm:text-5xl">
               كل اللي محتاجه بيتك
               <br />
               <span className="text-forest">في مكان واحد.</span>
@@ -61,7 +61,7 @@ export default function Home() {
           </div>
           <div className="relative">
             <div className="overflow-hidden rounded-[2rem] border border-ink/10 bg-sand shadow-card">
-              <img src="/products/watch-classic.jpg" alt="ساعة كلاسيك" className="h-[380px] w-full object-cover sm:h-[460px]" />
+              <img src="/products/watch-classic.jpg" alt="ساعة كلاسيك" className="h-[300px] w-full object-cover sm:h-[460px]" />
             </div>
             <div className="absolute bottom-5 right-5 left-5 rounded-2xl border border-ink/10 bg-white/95 p-4 shadow-card backdrop-blur sm:right-auto sm:w-64">
               <p className="text-[11px] font-bold uppercase tracking-widest text-clay">الأكثر مبيعاً</p>

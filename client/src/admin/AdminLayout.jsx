@@ -38,7 +38,7 @@ export default function AdminLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f6f3ec] lg:grid lg:grid-cols-[260px_1fr]">
+    <div className="min-h-screen min-w-0 bg-[#f6f3ec] lg:grid lg:grid-cols-[260px_1fr]">
       <aside className={`bg-ink text-cream lg:sticky lg:top-0 lg:h-screen ${open ? 'block' : 'hidden'} lg:block`}>
         <div className="flex h-16 items-center gap-2.5 px-5">
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-cream font-display font-extrabold text-ink">م</span>
@@ -73,7 +73,7 @@ export default function AdminLayout() {
         </div>
       </aside>
 
-      <div className="flex min-h-screen flex-col">
+      <div className="flex min-h-screen min-w-0 flex-col">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-ink/10 bg-[#f6f3ec]/90 px-4 backdrop-blur sm:px-6">
           <button type="button" className="rounded-lg border border-ink/15 px-2.5 py-1.5 text-sm lg:hidden" onClick={() => setOpen((value) => !value)}>☰</button>
           <div className="hidden text-xs text-ink/45 sm:block">مرحباً، {user?.name || 'مدير المتجر'}</div>
@@ -82,7 +82,7 @@ export default function AdminLayout() {
             <span className="grid h-8 w-8 place-items-center rounded-full bg-forest text-xs font-bold text-cream">{(user?.name || 'م').slice(0, 1)}</span>
           </div>
         </header>
-        <div className="flex-1 px-4 py-6 sm:px-6">
+        <div className="min-w-0 flex-1 px-3 py-5 sm:px-6 sm:py-6">
           <Outlet />
         </div>
       </div>

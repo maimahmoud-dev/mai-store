@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; }
-  body { @apply bg-cream text-ink font-sans antialiased; }
+  html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+  body { @apply bg-cream text-ink font-sans antialiased; max-width: 100vw; overflow-x: hidden; }
   h1, h2, h3, h4 { @apply font-display; }
   ::selection { @apply bg-clay/20; }
 }
@@ -18,7 +18,7 @@
   .btn-ghost { @apply btn text-ink/70 hover:bg-ink/5 hover:text-ink; }
   .field { @apply w-full rounded-xl border border-ink/15 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/35 focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/15; }
   .label { @apply mb-1.5 block text-xs font-semibold text-ink/60; }
-  .card { @apply rounded-2xl border border-ink/10 bg-white shadow-card; }
+  .card { @apply min-w-0 rounded-2xl border border-ink/10 bg-white shadow-card; }
   .chip { @apply inline-flex items-center gap-1 rounded-full border border-ink/10 bg-white px-3 py-1 text-xs font-semibold text-ink/70; }
   .table-th { @apply px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-ink/45; }
   .table-td { @apply px-4 py-3 text-sm text-ink/80; }

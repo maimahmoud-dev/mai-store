@@ -22,10 +22,10 @@ export default function StoreLayout() {
     <div className="flex min-h-screen flex-col">
       <ScrollToTop />
       <header className="sticky top-0 z-30 border-b border-ink/10 bg-cream/85 backdrop-blur">
-        <div className="container-x flex h-16 items-center justify-between gap-4">
-          <Link to="/" className="flex items-center gap-2.5">
+        <div className="container-x flex h-16 min-w-0 items-center justify-between gap-3">
+          <Link to="/" className="flex min-w-0 items-center gap-2.5">
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-forest font-display text-lg font-extrabold text-cream">م</span>
-            <span className="font-display text-lg font-extrabold tracking-tight">مي ستور</span>
+            <span className="truncate font-display text-lg font-extrabold tracking-tight">مي ستور</span>
           </Link>
           <nav className="hidden items-center gap-1 md:flex">
             {links.map((link) => (
