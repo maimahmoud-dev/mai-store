@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import { api } from '../lib/api';
 import { currency } from '../lib/format';
 import { Spinner } from '../components/ui';
