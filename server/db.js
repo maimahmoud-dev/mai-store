@@ -253,11 +253,12 @@ function seedIfEmpty() {
   const count = db.prepare('SELECT COUNT(*) AS c FROM products').get().c;
   const adminCount = db.prepare('SELECT COUNT(*) AS c FROM admin_users').get().c;
   if (adminCount === 0) {
-    db.prepare('INSERT INTO admin_users (email, name, password_hash) VALUES (?, ?, ?)').run(
+    db.prepare("INSERT INTO admin_users (email, name, password_hash, role, active) VALUES (?, ?, ?, 'owner', 1)").run(
       process.env.ADMIN_EMAIL || 'admin@maistore.dev',
       'مصطفى (مدير المتجر)',
       hashPassword(process.env.ADMIN_PASSWORD || 'maistore1234')
     );
+    db.prepare("UPDATE admin_users SET role = 'owner' WHERE id = (SELECT MIN(id) FROM admin_users) AND NOT EXISTS (SELECT 1 FROM admin_users WHERE role = 'owner')").run();
   }
   if (count > 0) return false;
 

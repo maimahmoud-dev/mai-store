@@ -93,7 +93,7 @@ export default function StoreLayout() {
           </div>
         </div>
         <div className="border-t border-ink/10 py-5 text-center text-xs text-ink/45">
-          © {new Date().getFullYear()} مي ستور — مشروع بورتفوليو تجريبي. المنتجات والأسعار لأغراض العرض فقط.
+          © {new Date().getFullYear()} مي ستور — كل الحقوق محفوظة. مشروع بورتفوليو تجريبي، والمنتجات والأسعار لأغراض العرض فقط.
         </div>
       </footer>
     </div>
