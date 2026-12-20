@@ -406,28 +406,47 @@ app.delete('/api/admin/categories/:id', requireAdmin, requireEditor, (req, res) 
   res.json({ deleted: true });
 });
 
+// The public portfolio demo (/admin/demo) signs in with the viewer role. A viewer
+// must never see a real customer's name, phone, address or notes, so those fields
+// are replaced on the way out. The real admin session is untouched.
+function maskOrderForViewer(order, role) {
+  if (role !== 'viewer') return order;
+  return {
+    ...order,
+    customer_name: `عميل #${order.id}`,
+    phone: '•••• •••• •••',
+    address: 'العنوان مخفي في نسخة العرض',
+    notes: ''
+  };
+}
+
 app.get('/api/admin/orders', requireAdmin, (req, res) => {
   const { status, q } = req.query;
   const where = [];
   const params = [];
   if (status && STATUSES.includes(status)) { where.push('o.status = ?'); params.push(status); }
   if (q) {
-    where.push('(o.order_number LIKE ? OR o.customer_name LIKE ? OR o.phone LIKE ?)');
-    params.push(`%${q}%`, `%${q}%`, `%${q}%`);
+    if (req.admin.role === 'viewer') {
+      where.push('o.order_number LIKE ?');
+      params.push(`%${q}%`);
+    } else {
+      where.push('(o.order_number LIKE ? OR o.customer_name LIKE ? OR o.phone LIKE ?)');
+      params.push(`%${q}%`, `%${q}%`, `%${q}%`);
+    }
   }
   const rows = db.prepare(`
     SELECT o.*, (SELECT COUNT(*) FROM order_items oi WHERE oi.order_id = o.id) AS items_count
     FROM orders o ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
     ORDER BY o.created_at DESC, o.id DESC LIMIT 200
   `).all(...params);
-  res.json({ orders: rows });
+  res.json({ orders: rows.map((row) => maskOrderForViewer(row, req.admin.role)) });
 });
 
 app.get('/api/admin/orders/:id', requireAdmin, (req, res) => {
   const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(num(req.params.id));
   if (!order) return res.status(404).json({ error: 'الطلب غير موجود' });
   const items = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(order.id);
-  res.json({ order, items });
+  res.json({ order: maskOrderForViewer(order, req.admin.role), items });
 });
 
 app.patch('/api/admin/orders/:id/status', requireAdmin, requireEditor, (req, res) => {
