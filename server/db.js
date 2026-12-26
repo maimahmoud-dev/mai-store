@@ -260,11 +260,20 @@ function seedIfEmpty() {
     );
     db.prepare("UPDATE admin_users SET role = 'owner' WHERE id = (SELECT MIN(id) FROM admin_users) AND NOT EXISTS (SELECT 1 FROM admin_users WHERE role = 'owner')").run();
   }
-  if (!db.prepare('SELECT id FROM admin_users WHERE email = ?').get('demo@maistore.dev')) {
+  // The portfolio demo account always uses a known, read-only password so the
+  // login page can offer a one-click demo entry. Override with DEMO_PASSWORD.
+  const demoEmail = 'demo@maistore.dev';
+  const demoPassword = process.env.DEMO_PASSWORD || 'demo1234';
+  if (!db.prepare('SELECT id FROM admin_users WHERE email = ?').get(demoEmail)) {
     db.prepare("INSERT INTO admin_users (email, name, password_hash, role, active) VALUES (?, ?, ?, 'viewer', 1)").run(
-      'demo@maistore.dev',
+      demoEmail,
       'زائر (عرض فقط)',
-      hashPassword(crypto.randomBytes(24).toString('hex'))
+      hashPassword(demoPassword)
+    );
+  } else {
+    db.prepare("UPDATE admin_users SET password_hash = ?, role = 'viewer', active = 1 WHERE email = ?").run(
+      hashPassword(demoPassword),
+      demoEmail
     );
   }
   if (count > 0) return false;
