@@ -3,12 +3,23 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api, setToken } from '../lib/api';
 import { ErrorNote } from '../components/ui';
 
+const DEMO_EMAIL = 'demo@maistore.dev';
+const DEMO_PASSWORD = 'demo1234';
+
 export default function AdminLogin() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [demoNote, setDemoNote] = useState(false);
+
+  const fillDemo = () => {
+    setEmail(DEMO_EMAIL);
+    setPassword(DEMO_PASSWORD);
+    setError('');
+    setDemoNote(true);
+  };
 
   const submit = async (event) => {
     event.preventDefault();
@@ -44,6 +55,14 @@ export default function AdminLogin() {
             <input id="password" className="field" value={password} onChange={(event) => setPassword(event.target.value)} type="password" required />
           </div>
           <button type="submit" disabled={loading} className="btn-primary w-full py-3">{loading ? 'جاري الدخول...' : 'دخول'}</button>
+          <button type="button" onClick={fillDemo} className="btn-outline w-full py-3">دخول بحساب تجريبي (عرض فقط)</button>
+          {demoNote && (
+            <div className="rounded-xl border border-forest/20 bg-sand/60 px-4 py-3 text-xs leading-relaxed text-ink/70">
+              <p className="mb-1 font-semibold text-ink">ده حساب تجريبي للعرض فقط</p>
+              <p>الإيميل <span dir="ltr" className="font-semibold">demo@maistore.dev</span> وكلمة المرور <span dir="ltr" className="font-semibold">demo1234</span> اتملوا فوق لوحدهم.</p>
+              <p className="mt-1">الجلسة دي للقراءة بس: تقدر تتفرج على الطلبات والمنتجات من غير ما تعدّل أو تمسح أي حاجة.</p>
+            </div>
+          )}
           <Link to="/" className="block text-center text-xs font-semibold text-ink/45 hover:text-ink">رجوع للمتجر</Link>
         </form>
       </div>
